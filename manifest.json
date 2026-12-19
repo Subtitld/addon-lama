@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "id": "lama",
+  "version": "26.12.1",
+  "display_name": "LaMa (removal, filled in)",
+  "summary": "Takes burned-in subtitles, a logo, a watermark or a thing out of the video: select it on a video layer (keys move the selection, or a mask shapes it) and LaMa, a picture-filling network, paints what would be behind it, frame by frame, on ONNX Runtime on the CPU (about a second a frame). Can take only the light or dark letters of a caption. Rebuilds wide areas far better than OpenCV; on a moving picture the fill can shimmer a little from frame to frame, where ProPainter does not.",
+  "author": "Subtitld",
+  "homepage": "https://github.com/Subtitld/addon-lama",
+  "license": "GPL-3.0-or-later",
+  "executable": "bin/lama-addon",
+  "protocol": 1,
+  "startup_timeout_sec": 30,
+  "min_subtitld": "27.01",
+  "platforms": [
+    "linux",
+    "macos",
+    "windows",
+    "haiku"
+  ],
+  "haiku_packages": [
+    "python3.14",
+    "numpy_python3.14",
+    "onnxruntime_python3.14"
+  ],
+  "tasks": [
+    "video.patch"
+  ],
+  "effects": [
+    {
+      "id": "remove",
+      "name": "Remove, filled in",
+      "needs_region": true,
+      "selection": true,
+      "settings": [
+        {
+          "key": "what",
+          "label": "Take out",
+          "type": "select",
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "All of the selection"
+            },
+            {
+              "value": "light",
+              "label": "Light letters in it"
+            },
+            {
+              "value": "dark",
+              "label": "Dark letters in it"
+            }
+          ],
+          "help": "Light or dark letters: only the text in the selection and its outline, for burned-in subtitles; the picture between the letters stays."
+        },
+        {
+          "key": "grow",
+          "label": "Grow by",
+          "type": "int",
+          "default": 2,
+          "min": 0,
+          "max": 40,
+          "unit": "px",
+          "help": "Pixels taken around what is taken out: an outline, a shadow, a soft edge."
+        }
+      ]
+    }
+  ],
+  "compute": "cpu"
+}
