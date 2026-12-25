@@ -117,6 +117,9 @@ def _handle(state: _Request, params: dict) -> None:
     started = time.monotonic()
     last = [0.0]
 
+    def part(patches, through):
+        _emit({'id': state.id, 'type': 'partial', 'data': {'patches': patches, 'through': through}})
+
     def report(done, total):
         now = time.monotonic()
         if done == total or now - last[0] > 0.25:
@@ -125,7 +128,7 @@ def _handle(state: _Request, params: dict) -> None:
                    'message': f'{done} of {total} frames'})
 
     manifest = removal.run(request, lambda pictures, holes: [engine.fill(p, h, model) for p, h in zip(pictures, holes)],
-                           report=report, cancelled=state.cancel.is_set)
+                           report=report, cancelled=state.cancel.is_set, part=part)
     elapsed = time.monotonic() - started
     count = request['end'] - request['first']
     log.info('filled %d frames in %.1f s (%.0f ms a frame)', count, elapsed, 1000 * elapsed / max(1, count))

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "subtitld-addon-lama"
-version = "26.12.1"
+version = "26.12.2"
 description = "Subtitld add-on: take burned-in text, a logo or a thing out of the video, filled in by LaMa"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

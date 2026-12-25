@@ -88,6 +88,27 @@ def test_windows_overlap_and_every_frame_comes_once(clip):
     assert len(json.load(open(manifest))['patches']) == COUNT
 
 
+def test_frames_are_told_as_they_are_finished(clip, monkeypatch):
+    monkeypatch.setattr(removal, 'PART_SECONDS', 0)
+    parsed = removal.parse(request(clip), [])
+    parts = []
+
+    def part(patches, through):
+        assert all(os.path.getsize(os.path.join(clip['out'], p['file'])) for p in patches), 'written whole'
+        parts.append((list(patches), through))
+
+    manifest = removal.run(parsed, lambda pictures, holes: [p.copy() for p in pictures], window=4, overlap=2, part=part)
+    whole = json.load(open(manifest))['patches']
+    throughs = [through for _patches, through in parts]
+    assert parts and throughs == sorted(set(throughs)) and throughs[-1] < parsed['end']
+    told = [p for patches, _through in parts for p in patches]
+    assert told == whole[:len(told)]
+    at = 0
+    for patches, through in parts:
+        at += len(patches)
+        assert whole[:at] == [p for p in whole if p['frame'] < through]
+
+
 def test_cancelled(clip):
     parsed = removal.parse(request(clip), addon.SETTINGS)
     with pytest.raises(removal.Cancelled):
